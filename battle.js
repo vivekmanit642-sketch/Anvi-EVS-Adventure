@@ -1,6 +1,6 @@
 (()=> {
 const root=document.getElementById('battle'),shell=document.querySelector('.shell'),bmode=document.getElementById('battle-mode'),lmode=document.getElementById('learning-mode');
-const chars=['🦁','🐯','🐘','🐒','🐼','🦊'],conf={Easy:{rounds:3,time:30,level:0,words:[0,1]},Medium:{rounds:4,time:20,level:1,words:[2,3]},Hard:{rounds:5,time:15,level:2,words:[3,4]}};
+const chars=['🦁','🐯','🐘','🐒','🐼','🦊'],conf={Easy:{rounds:3,time:30,level:0,words:[0,0]},Medium:{rounds:4,time:20,level:1,words:[1,1]},Hard:{rounds:5,time:15,level:2,words:[2,2]}};
 const kinds=['Guess the picture','Spelling Battle','Fill in the blank','Matching Battle','Answer Builder','Difference Battle','Colouring Challenge','Hidden Picture','Listening Challenge','Treasure Hunt'];
 const pcolors=['#ffd879','#b6e3ff','#f2bfff','#ffbec8','#b6eab4','#f9c49a'];
 let count=2,difficulty='Easy',chosen=[...chars],players=[],matchChapter=null,r=0,turn=0,phase='setup',clock=null,botTimer=null,transition=null,question=null,remaining=30,deadline=0,serial=0,mistakes=0,progress=[],selected=-1,colours=[],colourTarget=[],lastResult='',sequence=[],usedQ={},lastChamp=null;
@@ -18,7 +18,7 @@ function choose(k,arr){let key=k+':'+turn;let available=arr.map((_,i)=>i).filter
 function mc(q,options,correct,icon='',type){let a=shuffle(options.map((x,i)=>({x,ok:i===correct})));return {type,prompt:q,icon,choices:a.map(o=>o.x),correct:a.findIndex(o=>o.ok)}}
 function makeQuestion(k){let d=matchChapter.data,ls=d[0],distract=(target,field)=>shuffle(ls.map(x=>x[field]).filter(x=>x!==target)).slice(0,3);
 if(k===0){let t=choose(k,ls);if(ls.filter(x=>x.a===t.a).length>1||ls.filter(x=>x.a!==t.a).length<2){let a=choose(k,d[3]);return mc(a.q,a.choices,a.correct,a.a,'mc')}let opts=[t.q,...shuffle(ls.filter(x=>x.a!==t.a).map(x=>x.q)).slice(0,3)];return mc('What does this picture show?',opts,0,t.a,'mc')}
-if(k===1){let pool=matchChapter.levels.slice(cfg().words[0],cfg().words[1]+1).flat().map(([a,word])=>({a,word})),t=choose(k,pool);return {type:'spell',prompt:'Arrange the letters',icon:t.a,word:t.word,order:shuffle(idxs(t.word.length))}}
+if(k===1){let pool=matchChapter.practiceLevels.slice(cfg().words[0],cfg().words[1]+1).flat().map(([a,word])=>({a,word})),t=choose(k,pool);return {type:'spell',prompt:'Arrange the letters',icon:t.a,word:t.word,order:shuffle(idxs(t.word.length))}}
 if(k===2){let t=choose(k,d[1]);return mc(t.q+' ______'+t.end,t.choices,t.correct,t.a,'mc')}
 if(k===3){let t=choose(k,d[4]),n=Math.min(t.left.length,3+cfg().level),left=t.left.slice(0,n),right=shuffle(t.pairs.slice(0,n).map(i=>t.right[i]));return {type:'match',prompt:t.q,left,right,pairs:t.pairs.slice(0,n).map(i=>right.indexOf(t.right[i]))}}
 if(k===4){let t=choose(k,r%2?d[7]:d[5]),parts=t.parts.slice();if(cfg().level>0){let words=parts.join(' ').split(' '),n=Math.min(words.length,3+cfg().level);parts=idxs(n).map(i=>words.slice(Math.floor(i*words.length/n),Math.floor((i+1)*words.length/n)).join(' '))}return {type:'blocks',prompt:t.q,parts,order:shuffle(idxs(parts.length))}}
