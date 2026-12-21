@@ -179,3 +179,50 @@ Bird|A bird is an animal with feathers.|Many birds can fly.
 Compass|A compass helps find direction.|Its needle points roughly north.
 Telescope|A telescope helps us see distant objects.|Astronomers use telescopes.
 Microscope|A microscope makes small objects appear larger.|Scientists use it to study cells.`,'tree');
+// Extra exam-style questions are appended: previously completed activity IDs never move.
+const examBanks=[
+['Write the expanded form of 482.|400 + 80 + 2|40 + 80 + 2|400 + 8 + 2','Which number is greatest?|921|219|192','What comes just before 700?|699|701|690'],
+['Riya has 32 pencils and gets 19 more. How many now?|51|41|13','A shop has 70 balls and sells 28. How many remain?|42|48|52','Which operation finds the total?|Addition|Subtraction|Division'],
+['There are 5 bags with 6 apples each. How many apples?|30|11|25','24 sweets shared equally among 4 children. Each gets?|6|8|4','What is the remainder of 17 ÷ 5?|2|3|1'],
+['One of four equal pieces is called?|One quarter|One half|One third','Which fraction is greater?|3/4|1/4|2/4','How many halves make a whole?|2|3|4'],
+['How many corners does a rectangle have?|4|3|5','Find the next term: 5, 10, 15, __.|20|18|25','Which shape has no straight sides?|Circle|Square|Triangle'],
+['What unit measures milk?|Litre|Metre|Kilogram','How many minutes are in two hours?|120|60|100','You pay ₹50 for ₹32 of fruit. Change?|₹18|₹22|₹12'],
+['Choose the pronoun: Riya is tired. ___ needs rest.|She|They|He','Select the noun in: The cat sleeps.|cat|sleeps|the','Which is a proper noun?|India|city|river'],
+['Choose the adjective: The red kite flies.|red|kite|flies','Choose the verb: Children play.|play|children|the','Complete: The elephant is very ___.|large|runs|under'],
+['Arrange the sentence correctly.|I like mangoes.|Mangoes I like does.|Like I mangoes are.','Which punctuation ends a question?|?|!|,','Choose a command.|Close the door.|The door is red.|Is the door open?'],
+['Choose the past tense of walk.|walked|walks|walking','Opposite of tall?|short|long|high','A synonym of happy?|glad|sad|angry'],
+['Read: Anvi packed a lunch and went to the park. Where did she go?|Park|School|Shop','Read: The rabbit hid behind a tree. Who hid?|Rabbit|Tree|Bird','Which is a polite letter greeting?|Dear Friend|Stop now|Goodbye'],
+['कौन-सा शब्द आ की मात्रा वाला है?|माला|कमल|फल','स्वर चुनिए।|ई|त|प','किस शब्द में इ की मात्रा है?|किताब|कमल|राम'],
+['संज्ञा पहचानिए: राधा गाती है।|राधा|गाती|है','सर्वनाम चुनिए।|वह|कमल|किताब','स्थान का नाम कौन-सा है?|दिल्ली|मोहन|कलम'],
+['क्रिया पहचानिए: बच्चे खेलते हैं।|खेलते|बच्चे|हैं','विशेषण पहचानिए: मीठा आम।|मीठा|आम|एक','रंग बताने वाला शब्द चुनिए।|नीला|चलना|पानी'],
+['लड़का का बहुवचन?|लड़के|लड़की|लड़कियाँ','राजा का स्त्रीलिंग?|रानी|राजे|राजकुमार','दिन का विलोम?|रात|सुबह|दोपहर'],
+['सही वाक्य चुनिए।|मैं घर जाता हूँ।|घर मैं हूँ जाता।|जाता मैं घर हैं।','प्रश्नवाचक वाक्य चुनिए।|तुम कहाँ रहते हो?|मैं खेलता हूँ।|यह फूल है।','कहानी में कौन काम करता है?|पात्र|शीर्षक|पृष्ठ'],
+['Which device prints a drawing on paper?|Printer|Monitor|Keyboard','Which part moves the pointer?|Mouse|Speaker|Printer','Which device lets you hear sound?|Speaker|Keyboard|Mouse'],
+['Where should related school files be stored?|Folder|Mouse|Screen','Which command keeps your work?|Save|Delete|Close','Which program draws pictures?|Paint|Calculator|Clock'],
+['Which key removes the previous letter?|Backspace|Spacebar|Enter','Which key adds a blank space?|Spacebar|Shift|Enter','What repeats a set of coding instructions?|Loop|File|Folder'],
+['A stranger asks for your address online. What should you do?|Tell a trusted adult|Send it|Share your password','Which information should stay private?|Password|Favourite colour|Name of a planet','What opens web pages?|Browser|Printer|Keyboard'],
+['Which is the capital of India?|New Delhi|Mumbai|Chennai','India’s national flower?|Lotus|Rose|Sunflower','Which is India’s national animal?|Tiger|Lion|Elephant'],
+['Which object orbits Earth naturally?|Moon|Sun|Mars','Which planet is called the Red Planet?|Mars|Earth|Venus','Which gives Earth light and heat?|Sun|Moon|Cloud'],
+['Which sport uses a racket?|Tennis|Football|Chess','Which game uses kings and queens?|Chess|Cricket|Hockey','Which activity uses brushes and colours?|Painting|Running|Swimming'],
+['Who grows crops?|Farmer|Doctor|Pilot','Which vehicle runs on tracks?|Train|Boat|Plane','Who helps children learn at school?|Teacher|Farmer|Pilot'],
+['Which instrument helps us see very small objects?|Microscope|Telescope|Compass','Which tool shows direction?|Compass|Camera|Clock','Which is a natural living thing?|Plant|Wheel|Bulb']
+];
+subjectUnits.forEach((c,i)=>{
+  for(const [j,entry] of (examBanks[i]||[]).entries()){
+    const [q,correct,...wrong]=entry.split('|'),choices=[correct,...wrong],n=j%choices.length;
+    c.data[3].push({a:c.icon,q,choices:choices.map((_,k)=>choices[(k+n)%choices.length]),correct:(choices.length-n)%choices.length});
+  }
+  // Larger fresh math question bank; each calculation is specific to its chapter.
+  if(c.subject==='Mathematics'){
+    for(let j=0;j<18;j++){
+      let q,ans;
+      if(i===0){let x=200+j*31;q='What is the tens digit in '+x+'?';ans=Math.floor(x/10)%10}
+      if(i===1){let x=75+j*7,y=17+j;q=j%2?x+' − '+y+' = ?':x+' + '+y+' = ?';ans=j%2?x-y:x+y}
+      if(i===2){let x=3+j%7,y=2+Math.floor(j/3);q=j%2?(x*y)+' ÷ '+x+' = ?':x+' × '+y+' = ?';ans=j%2?y:x*y}
+      if(i===3){let x=2+j;q='Denominator of one of '+x+' equal parts?';ans=x}
+      if(i===4){let x=j+4;q='Complete: '+[x,x+4,x+8].join(', ')+', ___';ans=x+12}
+      if(i===5){let x=j+12;q='Change from ₹100 after spending ₹'+x+'?';ans=100-x}
+      const v=[ans,ans+1,ans+4].map(String),n=j%3;c.data[3].push({a:c.icon,q,choices:v.map((_,k)=>v[(k+n)%3]),correct:(3-n)%3});
+    }
+  }
+});
