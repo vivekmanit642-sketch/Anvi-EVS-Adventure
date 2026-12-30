@@ -14,7 +14,7 @@ function arithmetic(A,B,op){
  for(let i=0;i<n;i++){
   let x=digitsA[i]||0,y=digitsB[i]||0,old=carry,shown=board(),v;
   if(op==='+'){
-   v=x+y+carry;carry=Math.floor(v/10);r=(v%10)+r;
+   v=x+y+carry;carry=i===n-1?0:Math.floor(v/10);r=String(i===n-1?v:v%10)+r;
    if(carry)marks[w-i-2]=String(carry);
    out.push(note(x+' + '+y+(old?' + carry '+old:'')+' = ?',v,shown,board()));
   }else{
@@ -35,8 +35,8 @@ function multiply(A,B){
   for(let i=0;i<aa.length;i++){
    let x=aa[i],y=bb[j],before=board(),product=x*y;
    out.push(note('Build the table: '+y+' × '+x+' = ?',product,before,pre(y+' × '+x+' = '+product),{factor:y,max:x}));
-   let v=product+carry,old=carry;carry=Math.floor(v/10);r=(v%10)+r;if(carry)marks[w-i-j-2]=String(carry);
-   out.push(note('Write '+product+(old?' + carry '+old:'')+'; ones digit?',v%10,before,board()));
+   let v=product+carry,old=carry;carry=i===aa.length-1?0:Math.floor(v/10);r=String(i===aa.length-1?v:v%10)+r;if(carry)marks[w-i-j-2]=String(carry);
+   out.push(note(i===aa.length-1?product+(old?' + '+old:'')+' = ?':product+(old?' + carry '+old:'')+'; ones digit?',i===aa.length-1?v:v%10,before,board()));
   }
   if(carry){let before=board();r=String(carry)+r;out.push(note('Select the complete final carry.',carry,before,board()))}
   rows.push(pad(Number(r)*10**j,w));
@@ -76,8 +76,12 @@ function divide(A,B){
 }
 const pic=(s)=>'<div class="math-picture">'+s+'</div>';
 function other(t,A,B){
- if(t===0){let digits=String(A).split(''),out=[];digits.forEach((d,i)=>{let v=+d*10**(digits.length-i-1);out.push(note('Place value of digit '+d+' (position '+(i+1)+' from left)?',v,pic(digits.map((x,j)=>j===i?'🟨 '+x:x).join('　')),pic(d+' = '+v)))});return out}
- if(t===5){let v=Array.from({length:B},(_,i)=>'<span class="fraction-piece '+(i<A?'yes':'')+'" title="Part '+(i+1)+'">🍕</span>').join('');return [note('How many equal parts are shown?',B,pic(v),pic(v)),note('How many highlighted parts?',A,pic(v),pic(A+' / '+B)),note('Write the fraction (example 1/4).',A+'/'+B,pic(v),pic(A+' / '+B))]}
+ if(t===0){
+ const ds=String(A).split('').map(Number), names=['Ones','Tens','Hundreds','Thousands'],vals=ds.map((d,i)=>d*10**(ds.length-1-i)),out=[];
+ const board=k=>'<div style="display:grid;grid-template-columns:repeat('+ds.length+',minmax(0,1fr));gap:5px;text-align:center">'+ds.map((d,i)=>{let p=ds.length-1-i,c=['#91d5a1','#f4ca76','#8db8ed','#c3a5e8'][p];return '<div><small>'+names[p]+'</small><div style="background:'+c+';border-radius:8px;font-size:28px">'+d+'</div><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:75px;padding:5px">'+Array.from({length:d},()=>'<span style="display:inline-block;background:'+c+';border:1px solid #64748b;width:'+(p===1?7: p===0?13:22)+'px;height:'+(p===1?48:p===0?13:22)+'px;border-radius:2px;'+(p===2?'background-image:linear-gradient(#ffffff66 1px,transparent 1px),linear-gradient(90deg,#ffffff66 1px,transparent 1px);background-size:3px 3px;':'')+'"></span>').join('')+'</div><strong style="color:'+(i<k?'#16803d':'#243c83')+'">'+(i<k?vals[i]:'?')+'</strong></div>'}).join('')+'</div><div style="text-align:center;font-size:clamp(16px,4vw,24px);padding:12px 0;color:#243c83">'+A+' = '+vals.map((v,i)=>i<k?v:'?').join(' + ')+'</div>';
+ ds.forEach((d,i)=>out.push(note('Place value of '+d+' in the '+names[ds.length-1-i]+' place?',vals[i],board(i),board(i+1))));return out;
+ }
+ if(t===5){let v='<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">'+Array.from({length:B},(_,i)=>'<span style="display:inline-block;width:32px;height:48px;border:2px solid #5487c2;border-radius:4px;background:'+(i<A?'#91d5a1':'#fffdf2')+'" title="Part '+(i+1)+'"></span>').join('')+'</div>';return [note('How many equal parts are shown?',B,pic(v),pic(v)),note('How many highlighted parts?',A,pic(v),pic(A+' / '+B)),note('Write the fraction (example 1/4).',A+'/'+B,pic(v),pic(A+' / '+B))]}
  if(t===6){let shapes=['','', '','▲','■','⬟','⬢','⬟','🛑','⬟','⬟','⬟','⬟'];let polygon=Array.from({length:A},(_,i)=>{let angle=2*Math.PI*i/A-Math.PI/2;return (50+45*Math.cos(angle))+'% '+(50+45*Math.sin(angle))+'%'}).join(',');let shape='<div class="math-shape" style="clip-path:polygon('+polygon+')"></div>';return [note('Count the sides of this shape.',A,shape,shape+pic(A+' sides')),note('How many corners?',A,shape,pic(A+' corners'))]}
  if(t===7)return [note('Find the next number.',A+3*B,pic([A,A+B,A+2*B,'?'].join(' · ')),pic([A,A+B,A+2*B,A+3*B].join(' · '))),note('How much is added each time?',B,pic([A,A+B,A+2*B,A+3*B].join(' · ')),pic('+'+B))];
  if(t===8){let scale='<div class="math-ruler">'+Array.from({length:11},(_,i)=>'<span>'+i+'</span>').join('')+'</div>';return [note('Object extends from 0 to '+A+' cm. How long?',A,'<div class="math-pencil" style="width:'+A*10+'%"></div>'+scale,pic(A+' cm')),note('Convert '+B+' metres to centimetres.',B*100,pic('📏 '+B+' m'),pic(B*100+' cm'))]}
