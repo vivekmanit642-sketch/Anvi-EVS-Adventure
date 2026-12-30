@@ -56,7 +56,7 @@ function divide(A,B){
  v+='<path d="M'+left+' 82 H'+(x+4)+' M'+(left-3)+' 83 Q'+(left+10)+' 103 '+(left-3)+' 122" fill="none" stroke="#243c83" stroke-width="2"/>'+txt(left-12,y,B)+txt(x,y,A);
  if(q.trim()){v+='<rect x="'+(x-q.trim().length*dx-4)+'" y="47" width="'+(q.trim().length*dx+8)+'" height="28" rx="6" fill="#d8f1dc"/>'+txt(x,69,q.trim(),'#16803d',fs);}
  else v+='<rect x="'+(x-30)+'" y="47" width="30" height="28" rx="6" fill="#e2ebfb"/>'+txt(x-7,69,'?');
- rows.forEach((r,i)=>{let yy=143+i*28;if(r.line)v+='<path d="M'+(left-8)+' '+(yy-17)+' H'+(r.x+4)+'" stroke="#243c83" stroke-width="2"/>';else if(/^\d+$/.test(r.t)){[...r.t].forEach((digit,j)=>{v+=txt(r.x-(r.t.length-1-j)*dx,yy,digit,'#16803d')});}else v+=txt(r.x,yy,r.t,'#16803d');});
+ rows.forEach((r,i)=>{let yy=143+i*28;if(r.line)v+='<path d="M'+(left-8)+' '+(yy-17)+' H'+(r.x+4)+'" stroke="#243c83" stroke-width="2"/>';else if(/^\d+$/.test(r.t)){[...r.t].forEach((digit,j)=>{v+=txt(r.x-(r.t.length-1-j)*dx,yy,digit,'#16803d')});}else if(/^\d+$/.test(r.t)){[...r.t].forEach((digit,j)=>{v+=txt(r.x-(r.t.length-1-j)*dx,yy,digit,'#16803d')});}else v+=txt(r.x,yy,r.t,'#16803d');});
  table.forEach((r,i)=>{v+=txt(190,77+i*28,r,'#16803d',19,'start')});
  if(active&&table.length<9)v+=txt(190,77+table.length*28,active,'#243c83',19,'start');
  if(done){let yy=Math.max(245,170+rows.length*28);v+=txt(36,yy,'Excellent! ✓','#16803d',18,'start')+txt(36,yy+28,'Answer = '+Math.floor(A/B),'#243c83',18,'start')+txt(36,yy+56,'Remainder = '+A%B,'#243c83',16,'start');}
