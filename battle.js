@@ -66,7 +66,7 @@ function newTurn(){clear();try{speechSynthesis.cancel()}catch{};phase='ready';se
 render();let id=serial;transition=setTimeout(()=>{if(id===serial&&phase==='ready')begin()},turn===0&&r===0?1000:800)}
 function begin(){if(phase!=='ready')return;clear();phase='play';render();if(!players[turn].bot){if(question.type==='spell')say(question.word);if(question.type==='listen')say(question.clue)}if(players[turn].bot){let id=serial;botTimer=setTimeout(()=>{if(id===serial&&phase==='play'){let ok=Math.random()<({Easy:.72,Medium:.72,Hard:.77}[difficulty]);finish(ok,ok?'Computer found the answer!':'Computer missed this one.')}},850+Math.random()*1150)}}
 const palette=['#ff6b89','#ffcf49','#55c876','#47b9f1'],colourNames=['Pink','Yellow','Green','Blue'];
-function questionHtml(){let q=question,h='<div class="b-q"><div class="b-sub">'+kinds[taskKind]+'</div><h3>'+esc(q.prompt)+'</h3>';
+function questionHtml(){let q=question,h='<div class="b-q"><div class="b-sub">'+kinds[taskKind]+'</div><h3>'+esc(q.prompt)+' <button class="battle-button" id="b-question-audio" aria-label="Listen to question">🔊</button></h3>';
 if(q.icon)h+='<div class="animal b-big-picture">'+q.icon+'</div>';
 if(q.type==='listen')h+='<div class="pool"><button class="battle-button" id="b-listen">🔊 Listen to clue</button><button class="battle-button" id="b-read">Show clue</button></div><p id="b-clue" hidden>'+esc(q.clue)+'</p>';
 if(['mc','listen','treasure'].includes(q.type))h+='<div class="pool">'+q.choices.map((x,i)=>B(esc(x),i)).join('')+'</div>';
@@ -85,7 +85,7 @@ h+='<div class="b-controls"><button class="battle-button" id="b-exit">Exit battl
 el('#b-exit').onclick=()=>{if(phase==='ready'||phase==='result'||window.confirm('End this match?'))setup()};if(el('#b-pass'))el('#b-pass').onclick=()=>finish(false,'Passed this turn.');
 if(phase==='play'){bindQuestion()}}
 function wrong(b){mistakes++;beep(false);b.classList.add('wrong');let e=el('#b-feedback');if(e)e.textContent='Not quite — try again!';setTimeout(()=>b.classList.remove('wrong'),450)}
-function bindQuestion(){let q=question;if(el('#b-listen'))el('#b-listen').onclick=()=>say(q.clue);if(el('#b-read'))el('#b-read').onclick=()=>el('#b-clue').hidden=false;if(el('#b-word'))el('#b-word').onclick=()=>say(q.word);
+function bindQuestion(){let q=question;if(el('#b-question-audio'))el('#b-question-audio').onclick=()=>say(q.prompt.replace(/_+/g,' blank '));if(el('#b-listen'))el('#b-listen').onclick=()=>say(q.clue);if(el('#b-read'))el('#b-read').onclick=()=>el('#b-clue').hidden=false;if(el('#b-word'))el('#b-word').onclick=()=>say(q.word);
 findAll('[data-bchoice]').forEach(b=>b.onclick=()=>{if(phase!=='play')return;let i=+b.dataset.bchoice;
 if(['mc','listen','treasure','hidden'].includes(q.type)){if(i!==q.correct)return wrong(b);finish(true);return}
 
