@@ -45,16 +45,18 @@ function multiply(A,B){
  return out;
 }
 function divide(A,B){
- const digits=String(A).split('').map(Number),w=digits.length+String(B).length+4,offset=String(B).length+3,rows=[],out=[];let q='',rem=0;
- const board=()=>pre(' '.repeat(offset)+q+'\n'+' '.repeat(offset)+line(digits.length+1)+'\n'+B+' ) '+A+'\n'+rows.join('\n'));
+ const digits=String(A).split('').map(Number),offset=String(B).length+3,rows=[],out=[];let q='',rem=0,tableRows=[],started=false;
+ const board=()=>'<div style="position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:left;padding:8px 4px 12px 22px;background:linear-gradient(90deg,transparent 10px,#e7a0a0 10px,#e7a0a0 11px,transparent 11px,transparent 15px,#e7a0a0 15px,#e7a0a0 16px,transparent 16px)"><div style="min-width:0;color:#243c83"><div style="font-size:18px">'+A+' ÷ '+B+'</div><pre style="font:clamp(14px,4vw,25px)/1.65 monospace;margin:16px 0;white-space:pre;text-align:left">'+esc(' '.repeat(offset)+q+'\n'+' '.repeat(offset)+line(digits.length+1)+'\n'+B+' ) '+A+'\n'+rows.join('\n'))+'</pre></div><div style="font:clamp(14px,3.8vw,23px)/1.65 sans-serif;color:#243c83;padding-top:24px">Table of '+B+tableRows.map(r=>'<div style="color:#16803d;white-space:nowrap">'+r+'</div>').join('')+'</div></div>';
  digits.forEach((d,i)=>{
-  let n=rem*10+d,quo=Math.floor(n/B),product=quo*B,before=board();
-  if(i>0){rows.push(' '.repeat(Math.max(offset,offset+i-String(n).length+1))+n);out.push(note('Bring down the next digit ↓',d,before,board()))}
-  before=board();q+=quo;out.push(note('Increase the '+B+' table: largest product not greater than '+n+'.',product,before,board(),{factor:B,max:quo,limit:n}));
-  before=board();rows.push(' '.repeat(Math.max(offset-1,offset+i-String(product).length))+'−'+product);rows.push(' '.repeat(offset)+line(i+1));out.push(note('Select the product to subtract.',product,before,board()));before=board();rem=n-product;rows.push(' '.repeat(Math.max(offset,offset+i-String(rem).length+1))+rem);
-  out.push(note(n+' − '+product+' = ?',rem,before,board()));
+  let n=rem*10+d;if(!started&&n<B&&i<digits.length-1){rem=n;q+=' ';return}
+  let quo=Math.floor(n/B),product=quo*B,before;
+  if(started){before=board();rows.push(' '.repeat(Math.max(offset,offset+i-String(n).length+1))+n);out.push(note('Bring down the next digit',d,before,board()))}
+  started=true;tableRows=[];for(let k=1;k<=quo;k++){before=board();tableRows.push(B+' × '+k+' = '+B*k);out.push(note(B+' × '+k+' = ?',B*k,before,board()))}
+  before=board();q+=quo;out.push(note('Select the quotient',quo,before,board()));
+  before=board();rows.push(' '.repeat(Math.max(offset-1,offset+i-String(product).length))+'−'+product);rows.push(' '.repeat(offset)+line(i+1));out.push(note('Select the product to subtract',product,before,board()));
+  before=board();rem=n-product;rows.push(' '.repeat(Math.max(offset,offset+i-String(rem).length+1))+rem);out.push(note(n+' − '+product+' = ?',rem,before,board()));
  });
- return out;
+ out[out.length-1].after=out[out.length-1].after+'<div style="color:#16803d;text-align:left;padding-left:22px">Excellent! ✓<br>Answer = '+Math.floor(A/B)+' · Remainder = '+A%B+'</div>';return out;
 }
 const pic=(s)=>'<div class="math-picture">'+s+'</div>';
 function other(t,A,B){
