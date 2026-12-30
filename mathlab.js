@@ -47,11 +47,11 @@ function multiply(A,B){
 function divide(A,B){
  const digits=String(A).split('').map(Number),out=[],rows=[];let q='',rem=0,table=[],started=false,done=false,active='';
  const board=()=>{
- const fs=digits.length>3||B>9?17:25, dx=digits.length>3?12:16, x=145, y=112, h=Math.max(340,done?240+rows.length*28:110+rows.length*28,90+table.length*28);
+ const fs=digits.length>3||B>9?17:25, dx=digits.length>3?12:16, x=145, y=112, h=Math.max(340,done?240+rows.length*28:150+rows.length*28,90+table.length*28);
  const txt=(x,y,t,c='#243c83',size=fs,anchor='end')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+anchor+'">'+esc(t)+'</text>';
  let v='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 '+h+'" style="display:block;width:100%;height:auto;border-radius:12px;background:#fffdf2" font-family="Arial,sans-serif"><rect width="340" height="'+h+'" fill="#fffdf2"/>';
  for(let i=27;i<h;i+=28)v+='<path d="M0 '+i+' H340" stroke="#bed6ed"/>';
- v+='<path d="M19 0 V'+h+' M23 0 V'+h+'" stroke="#e69b9b"/>'+txt(36,20,A+' ÷ '+B,'#243c83',18,'start')+txt(190,48,'Table of '+B,'#243c83',19,'start');
+ v+=txt(36,20,A+' ÷ '+B,'#243c83',18,'start')+txt(190,48,'Table of '+B,'#243c83',19,'start');
  let left=x-digits.length*dx-8;
  v+='<path d="M'+left+' 82 H'+(x+4)+' M'+(left-3)+' 83 Q'+(left+10)+' 103 '+(left-3)+' 122" fill="none" stroke="#243c83" stroke-width="2"/>'+txt(left-12,y,B)+txt(x,y,A);
  if(q.trim()){v+='<rect x="'+(x-q.trim().length*dx-4)+'" y="47" width="'+(q.trim().length*dx+8)+'" height="28" rx="6" fill="#d8f1dc"/>'+txt(x,69,q.trim(),'#16803d',fs);}
@@ -65,7 +65,7 @@ function divide(A,B){
  digits.forEach((d,i)=>{
  let n=rem*10+d;if(!started&&n<B&&i<digits.length-1){rem=n;q+=' ';return}
  let quo=Math.floor(n/B),product=quo*B,before,xx=145-(digits.length-1-i)*(digits.length>3?12:16);
- if(started){before=board();rows.push({x:xx,t:String(n)});out.push(note('Bring down the next digit',d,before,board()))}
+ if(started){before=board();rows[rows.length-1]={x:xx,t:String(n)};out.push(note('Bring down the next digit',d,before,board()))}
  started=true;table=[];
  for(let k=1;k<=quo;k++){active=B+' × '+k+' = ?';before=board();table.push(B+' × '+k+' = '+B*k);active='';out.push(note(B+' × '+k+' = ?',B*k,before,board()))}
  before=board();q+=quo;out.push(note('Select the quotient',quo,before,board()));
@@ -91,7 +91,7 @@ function start(){window.anviMathActivity='Mathematics · '+topics[topic]+' (prac
 function valid(A,B){let [[lo,hi],[l2,h2]]=bounds(topic);return Number.isInteger(A)&&Number.isInteger(B)&&A>=lo&&A<=hi&&B>=l2&&B<=h2&&!(topic===2&&A<B)&&!(topic===5&&A>B)&&!(topic===10&&A>B)}
 function options(s){let v=s.answer, n=Number(v);let choices=Number.isFinite(n)?[v,String(n+1),String(n+2),String(n>0?n-1:n+3)]:[v,...[1,2,3].map(k=>{let [a,b]=v.split('/').map(Number);return a+'/'+(b+k)})];return shuffle([...new Set(choices)]);}
 function notebook(left,right=''){
- return '<div style="display:grid;grid-template-columns:'+ (right?'minmax(0,1fr) minmax(0,1fr)':'minmax(0,1fr)')+';gap:8px;text-align:left;padding:10px 5px 12px 22px;background:linear-gradient(90deg,transparent 10px,#e7a0a0 10px,#e7a0a0 11px,transparent 11px,transparent 15px,#e7a0a0 15px,#e7a0a0 16px,transparent 16px);color:#243c83"><div style="min-width:0">'+left+'</div>'+(right?'<div style="min-width:0;font:clamp(14px,3.8vw,23px)/1.65 sans-serif">'+right+'</div>':'')+'</div>';
+ return '<div style="display:grid;grid-template-columns:'+ (right?'minmax(0,1fr) minmax(0,1fr)':'minmax(0,1fr)')+';gap:8px;text-align:left;padding:10px 5px 12px 22px;color:#243c83"><div style="min-width:0">'+left+'</div>'+(right?'<div style="min-width:0;font:clamp(14px,3.8vw,23px)/1.65 sans-serif">'+right+'</div>':'')+'</div>';
 }
 function expandTables(list){
  if(topic===4)return list;
