@@ -45,18 +45,34 @@ function multiply(A,B){
  return out;
 }
 function divide(A,B){
- const digits=String(A).split('').map(Number),offset=String(B).length+3,rows=[],out=[];let q='',rem=0,tableRows=[],started=false;
- const board=()=>'<div style="position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:left;padding:8px 4px 12px 22px;background:linear-gradient(90deg,transparent 10px,#e7a0a0 10px,#e7a0a0 11px,transparent 11px,transparent 15px,#e7a0a0 15px,#e7a0a0 16px,transparent 16px)"><div style="min-width:0;color:#243c83"><div style="font-size:18px">'+A+' ÷ '+B+'</div><pre style="font:clamp(14px,4vw,25px)/1.65 monospace;margin:16px 0;white-space:pre;text-align:left">'+esc(' '.repeat(offset)+q+'\n'+' '.repeat(offset)+line(digits.length+1)+'\n'+B+' ) '+A+'\n'+rows.join('\n'))+'</pre></div><div style="font:clamp(14px,3.8vw,23px)/1.65 sans-serif;color:#243c83;padding-top:24px">Table of '+B+tableRows.map(r=>'<div style="color:#16803d;white-space:nowrap">'+r+'</div>').join('')+'</div></div>';
+ const digits=String(A).split('').map(Number),out=[],rows=[];let q='',rem=0,table=[],started=false,done=false,active='';
+ const board=()=>{
+ const fs=digits.length>3||B>9?17:25, dx=digits.length>3?12:16, x=145, y=112, h=Math.max(340,done?240+rows.length*28:110+rows.length*28,90+table.length*28);
+ const txt=(x,y,t,c='#243c83',size=fs,anchor='end')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+anchor+'">'+esc(t)+'</text>';
+ let v='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 '+h+'" style="display:block;width:100%;height:auto;border-radius:12px;background:#fffdf2" font-family="Arial,sans-serif"><rect width="340" height="'+h+'" fill="#fffdf2"/>';
+ for(let i=27;i<h;i+=28)v+='<path d="M0 '+i+' H340" stroke="#bed6ed"/>';
+ v+='<path d="M19 0 V'+h+' M23 0 V'+h+'" stroke="#e69b9b"/>'+txt(36,20,A+' ÷ '+B,'#243c83',18,'start')+txt(190,48,'Table of '+B,'#243c83',19,'start');
+ let left=x-digits.length*dx-8;
+ v+='<path d="M'+left+' 82 H'+(x+4)+' M'+(left-3)+' 83 Q'+(left+10)+' 103 '+(left-3)+' 122" fill="none" stroke="#243c83" stroke-width="2"/>'+txt(left-12,y,B)+txt(x,y,A);
+ if(q.trim()){v+='<rect x="'+(x-q.trim().length*dx-4)+'" y="47" width="'+(q.trim().length*dx+8)+'" height="28" rx="6" fill="#d8f1dc"/>'+txt(x,69,q.trim(),'#16803d',fs);}
+ else v+='<rect x="'+(x-30)+'" y="47" width="30" height="28" rx="6" fill="#e2ebfb"/>'+txt(x-7,69,'?');
+ rows.forEach((r,i)=>{let yy=143+i*28;if(r.line)v+='<path d="M'+(left-8)+' '+(yy-17)+' H'+(r.x+4)+'" stroke="#243c83" stroke-width="2"/>';else v+=txt(r.x,yy,r.t,'#16803d');});
+ table.forEach((r,i)=>{v+=txt(190,77+i*28,r,'#16803d',19,'start')});
+ if(active&&table.length<9)v+=txt(190,77+table.length*28,active,'#243c83',19,'start');
+ if(done){let yy=Math.max(245,170+rows.length*28);v+=txt(36,yy,'Excellent! ✓','#16803d',18,'start')+txt(36,yy+28,'Answer = '+Math.floor(A/B),'#243c83',18,'start')+txt(36,yy+56,'Remainder = '+A%B,'#243c83',16,'start');}
+ return v+'</svg>';
+ };
  digits.forEach((d,i)=>{
-  let n=rem*10+d;if(!started&&n<B&&i<digits.length-1){rem=n;q+=' ';return}
-  let quo=Math.floor(n/B),product=quo*B,before;
-  if(started){before=board();rows.push(' '.repeat(Math.max(offset,offset+i-String(n).length+1))+n);out.push(note('Bring down the next digit',d,before,board()))}
-  started=true;tableRows=[];for(let k=1;k<=quo;k++){before=board();tableRows.push(B+' × '+k+' = '+B*k);out.push(note(B+' × '+k+' = ?',B*k,before,board()))}
-  before=board();q+=quo;out.push(note('Select the quotient',quo,before,board()));
-  before=board();rows.push(' '.repeat(Math.max(offset-1,offset+i-String(product).length))+'−'+product);rows.push(' '.repeat(offset)+line(i+1));out.push(note('Select the product to subtract',product,before,board()));
-  before=board();rem=n-product;rows.push(' '.repeat(Math.max(offset,offset+i-String(rem).length+1))+rem);out.push(note(n+' − '+product+' = ?',rem,before,board()));
+ let n=rem*10+d;if(!started&&n<B&&i<digits.length-1){rem=n;q+=' ';return}
+ let quo=Math.floor(n/B),product=quo*B,before,xx=145-(digits.length-1-i)*(digits.length>3?12:16);
+ if(started){before=board();rows.push({x:xx,t:String(n)});out.push(note('Bring down the next digit',d,before,board()))}
+ started=true;table=[];
+ for(let k=1;k<=quo;k++){active=B+' × '+k+' = ?';before=board();table.push(B+' × '+k+' = '+B*k);active='';out.push(note(B+' × '+k+' = ?',B*k,before,board()))}
+ before=board();q+=quo;out.push(note('Select the quotient',quo,before,board()));
+ before=board();rows.push({x:xx,t:'− '+product},{x:xx,line:true});out.push(note('Select the product to subtract',product,before,board()));
+ before=board();rem=n-product;rows.push({x:xx,t:String(rem)});out.push(note(n+' − '+product+' = ?',rem,before,board()));
  });
- out[out.length-1].after=out[out.length-1].after+'<div style="color:#16803d;text-align:left;padding-left:22px">Excellent! ✓<br>Answer = '+Math.floor(A/B)+' · Remainder = '+A%B+'</div>';return out;
+ done=true;out[out.length-1].after=board();return out;
 }
 const pic=(s)=>'<div class="math-picture">'+s+'</div>';
 function other(t,A,B){
