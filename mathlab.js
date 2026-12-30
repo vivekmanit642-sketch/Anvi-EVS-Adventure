@@ -23,8 +23,8 @@ function arithmetic(A,B,op){
    out.push(note((x-old)+' − '+y+(carry?' (borrow 10)':'')+' = ?',v,shown,board()));
   }
  }
- if(op==='+'&&carry){let shown=board();r=carry+r;out.push(note('Write the final carry.',carry,shown,board()))}
- return out;
+ if(op==='+'&&carry){let shown=board();r=String(carry)+r;out.push(note('Select the complete final carry.',carry,shown,board()))}
+ if(out.length)out[out.length-1].after=pre(base+'\n'+pad(op==='+'?A+B:A-B,w));return out;
 }
 function multiply(A,B){
  const w=Math.max(String(A*B).length,String(A).length,String(B).length)+3,base=pad(A,w)+'\n×'+pad(B,w-1)+'\n'+line(w),rows=[],out=[];
@@ -38,11 +38,11 @@ function multiply(A,B){
    let v=product+carry,old=carry;carry=Math.floor(v/10);r=(v%10)+r;if(carry)marks[w-i-j-2]=String(carry);
    out.push(note('Write '+product+(old?' + carry '+old:'')+'; ones digit?',v%10,before,board()));
   }
-  if(carry){let before=board();r=carry+r;out.push(note('Write the remaining carry.',carry,before,board()))}
+  if(carry){let before=board();r=String(carry)+r;out.push(note('Select the complete final carry.',carry,before,board()))}
   rows.push(pad(Number(r)*10**j,w));
  }
  if(rows.length>1){let before=pre(base+'\n'+rows.join('\n')+'\n'+line(w));out.push(note('Add all partial products.',A*B,before,pre(base+'\n'+rows.join('\n')+'\n'+line(w)+'\n'+pad(A*B,w))))}
- return out;
+ if(out.length){let final=pre(base+'\n'+(rows.length>1?rows.join('\n')+'\n'+line(w)+'\n':'')+pad(A*B,w));out[out.length-1].after=final;}return out;
 }
 function divide(A,B){
  const digits=String(A).split('').map(Number),out=[],rows=[];let q='',rem=0,table=[],started=false,done=false,active='';
