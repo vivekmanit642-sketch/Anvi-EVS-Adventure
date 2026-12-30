@@ -23,7 +23,7 @@ function arithmetic(A,B,op){
    out.push(note((x-old)+' − '+y+(carry?' (borrow 10)':'')+' = ?',v,shown,board()));
   }
  }
- if(op==='+'&&carry){let shown=board();r=String(carry)+r;out.push(note('Select the complete final carry.',carry,shown,board()))}
+
  if(out.length)out[out.length-1].after=pre(base+'\n'+pad(op==='+'?A+B:A-B,w));return out;
 }
 function multiply(A,B){
@@ -36,9 +36,9 @@ function multiply(A,B){
    let x=aa[i],y=bb[j],before=board(),product=x*y;
    out.push(note('Build the table: '+y+' × '+x+' = ?',product,before,pre(y+' × '+x+' = '+product),{factor:y,max:x}));
    let v=product+carry,old=carry;carry=i===aa.length-1?0:Math.floor(v/10);r=String(i===aa.length-1?v:v%10)+r;if(carry)marks[w-i-j-2]=String(carry);
-   out.push(note(i===aa.length-1?product+(old?' + '+old:'')+' = ?':product+(old?' + carry '+old:'')+'; ones digit?',i===aa.length-1?v:v%10,before,board()));
+   out.push(note(i===aa.length-1?product+' + '+old+' = ?':product+(old?' + carry '+old:'')+'; ones digit?',i===aa.length-1?v:v%10,before,board()));
   }
-  if(carry){let before=board();r=String(carry)+r;out.push(note('Select the complete final carry.',carry,before,board()))}
+
   rows.push(pad(Number(r)*10**j,w));
  }
  if(rows.length>1){let before=pre(base+'\n'+rows.join('\n')+'\n'+line(w));out.push(note('Add all partial products.',A*B,before,pre(base+'\n'+rows.join('\n')+'\n'+line(w)+'\n'+pad(A*B,w))))}
