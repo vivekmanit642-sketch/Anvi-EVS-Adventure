@@ -74,7 +74,21 @@ function random(){let r=(x,y)=>x+Math.floor(Math.random()*(y-x+1));if(topic===0)
 function start(){window.anviMathActivity='Mathematics · '+topics[topic]+' (practice)';pos=0;counter=0;completed=false;steps=topic===1?arithmetic(a,b,'+'):topic===2?arithmetic(a,b,'−'):topic===3?multiply(a,b):topic===4?divide(a,b):other(topic,a,b);steps=expandTables(steps);render()}
 function valid(A,B){let [[lo,hi],[l2,h2]]=bounds(topic);return Number.isInteger(A)&&Number.isInteger(B)&&A>=lo&&A<=hi&&B>=l2&&B<=h2&&!(topic===2&&A<B)&&!(topic===5&&A>B)&&!(topic===10&&A>B)}
 function options(s){let v=s.answer, n=Number(v);let choices=Number.isFinite(n)?[v,String(n+1),String(n+2),String(n>0?n-1:n+3)]:[v,...[1,2,3].map(k=>{let [a,b]=v.split('/').map(Number);return a+'/'+(b+k)})];return shuffle([...new Set(choices)]);}
-function expandTables(list){return list.flatMap(s=>{if(!s.table)return [s];let {factor,max}=s.table;let rows=[];const table=()=>'<div style="color:#16803d;font:18px monospace;white-space:pre-line">'+rows.join('<br>')+'</div>';let out=[];for(let i=1;i<=max;i++){let before=s.board+table();rows.push(factor+' × '+i+' = '+factor*i);out.push(note(factor+' × '+i+' = ?',factor*i,before,s.board+table()));}if(s.question.startsWith('Increase'))out.push(note('Select the quotient.',max,s.board+table(),s.after+table()));else if(!max)out.push(note(factor+' × 0 = ?',0,s.board,s.after));return out;});}
+function notebook(left,right=''){
+ return '<div style="display:grid;grid-template-columns:'+ (right?'minmax(0,1fr) minmax(0,1fr)':'minmax(0,1fr)')+';gap:8px;text-align:left;padding:10px 5px 12px 22px;background:linear-gradient(90deg,transparent 10px,#e7a0a0 10px,#e7a0a0 11px,transparent 11px,transparent 15px,#e7a0a0 15px,#e7a0a0 16px,transparent 16px);color:#243c83"><div style="min-width:0">'+left+'</div>'+(right?'<div style="min-width:0;font:clamp(14px,3.8vw,23px)/1.65 sans-serif">'+right+'</div>':'')+'</div>';
+}
+function expandTables(list){
+ if(topic===4)return list;
+ let rows=[],factor=null;
+ return list.flatMap(s=>{
+ if(topic!==3)return [{...s,board:notebook(s.board),after:notebook(s.after)}];
+ const table=()=>factor===null?'':'Table of '+factor+rows.map(r=>'<div style="color:#16803d;white-space:nowrap">'+r+'</div>').join('');
+ if(!s.table)return [{...s,board:notebook(s.board,table()),after:notebook(s.after,table())}];
+ let max=s.table.max;factor=s.table.factor;rows=[];let out=[];
+ for(let i=max===0?0:1;i<=max;i++){let before=notebook(s.board,table());rows.push(factor+' × '+i+' = '+factor*i);out.push(note(factor+' × '+i+' = ?',factor*i,before,notebook(s.board,table())));}
+ return out;
+ });
+}
 function finishStep(){let s=steps[pos];visual=s.after;pos++;counter=0;beep(true);if(pos===steps.length){completed=true;questionCount++;event('practice');}render(completed)}
 function render(after=false){
  let s=steps[pos],t=topics[topic],l=labels[topic],[[lo,hi],[l2,h2]]=bounds(topic);
