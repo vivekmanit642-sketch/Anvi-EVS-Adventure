@@ -75,7 +75,7 @@ art.bird=[['path','M84 112 L20 60 L44 139Z'],['ellipse','cx="145" cy="117" rx="7
 Object.assign(art,extraArt);for(const key of Object.keys(extraArt)) detail[key]='';
 const animalChapter={title:'Animals World (Bonus)',icon:'🦁',scene:['🌴','🌳','🌿','🌿'],levels:spellLevels,data};
 const chapters=[...curriculum.map(makeChapter),animalChapter,...subjectUnits];
-chapters.forEach(c=>c.subject??='EVS');
+chapters.forEach(c=>{c.subject??='EVS';if(c.subject==='Mathematics'){c.data[1]=c.data[1].slice(0,10);c.data[3]=c.data[3].slice(0,10);}});
 const letters=word=>!word?[]:typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter('hi',{granularity:'grapheme'}).segment(word),x=>x.segment):Array.from(word);
 // Three learning levels; all original words remain in the practice and battle banks.
 const oldWordIndices=[0,1,2,3,4,10,11,12,13,14,20,21,22,23,24];
