@@ -93,7 +93,7 @@ const letters=word=>!word?[]:typeof Intl.Segmenter==='function'?Array.from(new I
 // Three learning levels; all original words remain in the practice and battle banks.
 const oldWordIndices=[0,1,2,3,4,10,11,12,13,14,20,21,22,23,24];
 for(const c of chapters){
- const old=c.levels; c.practiceLevels=[old.slice(0,2).flat(),old.slice(2,4).flat(),old[4]];
+ const valid=([a,w])=>typeof w==='string'&&/\p{L}/u.test(w)&&!/\p{N}/u.test(w);const pool=c.levels.flat().filter(valid);const old=c.levels.map((l,i)=>Array.from({length:5},(_,j)=>l.filter(valid)[j]||pool[(i*5+j)%pool.length]||[c.icon,'learning'])); c.practiceLevels=[old.slice(0,2).flat(),old.slice(2,4).flat(),old[4]];
  c.levels=[old[0],old[2],old[4]];c.data[2]=c.levels.flat().map(([a,word])=>({a,word}));
 }
 let currentChapter=0;
@@ -118,7 +118,7 @@ $('#subject').onchange=e=>{let subject=e.target.value;let options=chapters.map((
 function save(){try{state.chapter=currentChapter;state.theme=$('#theme').value;state.progress[currentChapter]={...state.progress[currentChapter],earned:[...earned],celebrated:[...celebrated],balance,cursor:{section,index},updatedAt:Date.now()};localStorage.setItem(activeKey,JSON.stringify(state));window.evsCloud?.schedule();}catch{}}
 function loadAccount(key,remote){activeKey=key;state=remote||readState(key,key===storageKey);$('#theme').value=state.theme||'jungle';document.body.className=$('#theme').value;switchChapter(Math.max(0,Math.min(chapters.length-1,+state.chapter||0)),true);}
 function event(type){const id=crypto.randomUUID?.()||Date.now()+'-'+Math.random();state.events[id]={type,chapter:currentChapter,section,index,practice:practice||earned.has(section+':'+index),at:Date.now()};save()}
-function activity(){return practiceItem||data[section][index]}
+function activity(){const item=practiceItem||data[section][index];if(section===2&&(!item?.word||/\p{N}/u.test(item.word)||!/\p{L}/u.test(item.word)))return chapters[currentChapter].data[2].find(x=>/\p{L}/u.test(x.word)&&!/\p{N}/u.test(x.word))||{a:chapters[currentChapter].icon,word:'learning'};return item}
 function switchChapter(i,initial=false){
  if(!initial)save();
  if(!chapters[i].textbook&&books.some(b=>b[0]===chapters[i].subject)){let old=chapters[i];i=chapters.findIndex(c=>c.textbook&&c.subject===old.subject&&c.title===old.title);if(i<0)i=chapters.findIndex(c=>c.textbook&&c.subject===old.subject);}currentChapter=i;const c=chapters[i];data=c.data;spellLevels=c.levels;
